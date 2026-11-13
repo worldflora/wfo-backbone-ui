@@ -1,7 +1,8 @@
 import React from "react";
 import Card from "react-bootstrap/Card";
 import ListGroup from "react-bootstrap/ListGroup";
-import { useQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 
@@ -36,7 +37,7 @@ function CardNameHomonyms(props) {
                     placement="top"
                     overlay={
                         <Tooltip id={`CardNameHomonyms-tooltip-text`}>
-                            Names with the same name parts spellings.
+                            Names with the same name parts spellings and similar ranks.
                         </Tooltip>
                     }
                 >

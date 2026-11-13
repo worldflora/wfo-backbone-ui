@@ -3,7 +3,8 @@ import Form from "react-bootstrap/Form";
 import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
 import Spinner from "react-bootstrap/Spinner";
-import { useMutation, useLazyQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useMutation, useLazyQuery } from "@apollo/client/react";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 import FloatingLabel from "react-bootstrap/FloatingLabel";
@@ -58,6 +59,7 @@ function CardReferencesModal(props) {
     const [modalShow, setModalShow] = React.useState(false);
     const [refId, setRefId] = React.useState(null);
     const [refKind, setRefKind] = React.useState('');
+    const [refRole, setRefRole] = React.useState('');
     const [linkUri, setLinkUri] = React.useState('');
     const [displayText, setDisplayText] = React.useState('');
     const [comment, setComment] = React.useState('');
@@ -123,12 +125,14 @@ function CardReferencesModal(props) {
             if (props.refUsage.reference.displayText !== displayText) setDisplayText(props.refUsage.reference.displayText);
             if (props.refUsage.reference.linkUri !== linkUri) setLinkUri(props.refUsage.reference.linkUri);
             if (props.refUsage.reference.kind !== refKind) setRefKind(props.refUsage.reference.kind);
+            if (props.refUsage.subjectType !== refRole) setRefRole(props.refUsage.subjectType);
             if (props.refUsage.reference.id !== refId) setRefId(parseInt(props.refUsage.reference.id));
             if (props.refUsage.comment !== comment) setComment(props.refUsage.comment);
         } else {
             if (displayText !== "") setDisplayText("");
             if (linkUri !== "") setLinkUri("");
             if (refKind !== props.preferredKind) setRefKind(props.preferredKind); // default to preferred kind.
+            if (refRole !== props.linkTo) setRefRole(props.linkTo);
             if (refId) setRefId(null);
             if (comment !== "") setComment("");
         }
@@ -155,6 +159,8 @@ function CardReferencesModal(props) {
             props.refUsage.reference.kind === refKind
             &&
             props.refUsage.comment === comment
+            &&
+            props.linkTo === refRole
 
         ) {
             return true;
@@ -193,7 +199,7 @@ function CardReferencesModal(props) {
                     linkUri: linkUri,
                     displayText: displayText,
                     comment: comment,
-                    subjectType: props.linkTo,
+                    subjectType: refRole,
                     wfo: props.wfo,
                     referenceId: refId
                 }
@@ -211,7 +217,7 @@ function CardReferencesModal(props) {
                     linkUri: linkUri,
                     displayText: displayText,
                     comment: comment,
-                    subjectType: props.linkTo,
+                    subjectType: refRole,
                     wfo: props.wfo,
                     referenceId: refId
                 }
@@ -233,9 +239,84 @@ function CardReferencesModal(props) {
         return url.protocol === "http:" || url.protocol === "https:";
     }
 
-    function kindSelectChanged(e) {
-        console.log("new kind: " + e.target.value);
-        setRefKind(e.target.value);
+    // set up the kind of reference
+    let promoteDemote = null;
+    if(refRole == 'taxonomic' && refId){
+        promoteDemote = <Button variant="outline-secondary" disabled={!refId} onClick={moveToTreatments}>Move to other treatments</Button>
+    }
+    if(refRole == 'treatment' && refId){
+        promoteDemote = <Button variant="outline-secondary" disabled={!refId} onClick={moveToSources}>Move to taxonomic sources</Button>
+    }
+
+    function moveToTreatments(e) {
+
+        // remove it first
+        updateReference(
+            {
+                variables: {
+                    kind: 'DELETE',
+                    linkUri: linkUri,
+                    displayText: displayText,
+                    comment: comment,
+                    subjectType: refRole,
+                    wfo: props.wfo,
+                    referenceId: refId
+                }
+            }
+        );
+      
+        // safe it
+        updateReference(
+            {
+                variables: {
+                    kind: refKind,
+                    linkUri: linkUri,
+                    displayText: displayText,
+                    comment: comment,
+                    subjectType: "treatment", // as a treatment
+                    wfo: props.wfo,
+                    referenceId: refId
+                }
+            }
+        );
+
+        hide();
+
+    }
+
+    function moveToSources(e) {
+        
+        // remove it first
+        updateReference(
+            {
+                variables: {
+                    kind: 'DELETE',
+                    linkUri: linkUri,
+                    displayText: displayText,
+                    comment: comment,
+                    subjectType: refRole,
+                    wfo: props.wfo,
+                    referenceId: refId
+                }
+            }
+        );
+      
+        // safe it
+        updateReference(
+            {
+                variables: {
+                    kind: refKind,
+                    linkUri: linkUri,
+                    displayText: displayText,
+                    comment: comment,
+                    subjectType: "taxonomic", // as a taxonomic source this time.
+                    wfo: props.wfo,
+                    referenceId: refId
+                }
+            }
+        );
+
+        hide();
     }
 
     // set up the kind of reference
@@ -251,6 +332,11 @@ function CardReferencesModal(props) {
             </FloatingLabel>
         </Form.Group >
     );
+
+    function kindSelectChanged(e) {
+        console.log("new kind: " + e.target.value);
+        setRefKind(e.target.value);
+    }
 
     // add a spinner for loading events
     let spinner = null;
@@ -275,7 +361,8 @@ function CardReferencesModal(props) {
                 <Form noValidate={true}>
                     <Modal.Header closeButton>
                         <Modal.Title id="contained-modal-title-vcenter">
-                            {props.headerText}{refId ? " ~ Ref. #" + refId + ":" + refKind : null}
+                            {props.headerText}
+                            <span style={{display:'none'}}>{refId ? " ~ Ref. #" + refId + ":" + refKind : null}</span>
                         </Modal.Title>
                     </Modal.Header>
                     <Modal.Body>
@@ -284,7 +371,6 @@ function CardReferencesModal(props) {
                         </p>
 
                         {permittedKindPicker}
-
 
                         <OverlayTrigger
                             key="reference-uri-overlay"
@@ -338,6 +424,7 @@ function CardReferencesModal(props) {
                     </Modal.Body>
                     <Modal.Footer>
                         {spinner}
+                        {promoteDemote}
                         <Button variant="danger" disabled={!refId} onClick={deleteRef}>Remove</Button>
                         <Button onClick={hide}>Cancel</Button>
                         <Button onClick={save} disabled={disableSaveButton()}>Save</Button>

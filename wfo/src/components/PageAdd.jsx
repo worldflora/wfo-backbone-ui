@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { useMutation, gql } from '@apollo/client';
+import { gql } from '@apollo/client';
+import { useMutation } from "@apollo/client/react";
 import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
@@ -71,7 +72,7 @@ function PageAdd(props) {
 
                 mutationResult.data.createName.children.map(kid => {
                     if (kid.name === "HomonymsFound") {
-                        console.log(kid);
+                        //console.log(kid);
                         if (kid.names && kid.names.length > 0) {
                             setHomonyms(kid.names);
                         } else {

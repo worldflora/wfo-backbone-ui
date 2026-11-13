@@ -4,11 +4,10 @@ import Col from "react-bootstrap/Col";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
 import CardSearchResults from "./CardSearchResults";
+import {gql} from "@apollo/client";
+import {useLazyQuery} from "@apollo/client/react";
 
-import {
-    useLazyQuery,
-    gql
-} from "@apollo/client";
+
 
 
 function PageSearchAlpha(props) {

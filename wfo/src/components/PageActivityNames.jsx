@@ -5,10 +5,8 @@ import ButtonGroup from "react-bootstrap/ButtonGroup";
 import CardSearchResults from "./CardSearchResults";
 import SelectUser from "./SelectUser";
 
-import {
-    useLazyQuery,
-    gql
-} from "@apollo/client";
+import {gql} from "@apollo/client";
+import { useLazyQuery } from "@apollo/client/react";
 
 
 function PageActivityNames(props) {
@@ -31,8 +29,8 @@ function PageActivityNames(props) {
     const [getData, { loading, error, data }] = useLazyQuery(NAME_ACTIVITY);
 
     if (props.visible) {
-        console.log(currentUserId);
-        console.log(props.userId);
+        //console.log(currentUserId);
+        //console.log(props.userId);
         if (!visible || currentUserId != props.userId || currentOffset != offset) {
             setVisible(true);
             setCurrentUserId(props.userId);

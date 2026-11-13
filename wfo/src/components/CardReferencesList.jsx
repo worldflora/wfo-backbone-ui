@@ -2,7 +2,8 @@ import React from "react";
 import ListGroup from "react-bootstrap/ListGroup";
 import Col from "react-bootstrap/Col";
 import Row from "react-bootstrap/Row";
-import { useQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import CardReferencesModal from "./CardReferencesModal";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
@@ -15,7 +16,7 @@ const REFERENCES_QUERY = gql`
         references{
             id,
             comment,
-            subjectType
+            subjectType,
             reference{
                 id,
                 displayText,

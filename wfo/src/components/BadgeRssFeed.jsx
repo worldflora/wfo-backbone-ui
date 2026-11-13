@@ -1,13 +1,5 @@
-import React from "react";
-import Card from "react-bootstrap/Card";
-import ListGroup from "react-bootstrap/ListGroup";
-import Spinner from "react-bootstrap/Spinner";
-import { useQuery, gql } from "@apollo/client";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
-import CardSynonymsMoveModal from "./CardSynonymsMoveModal"; 
-import CardSynonymsFullModal from "./CardSynonymsFullModal";
-import Badge from "react-bootstrap/Badge"; 
 
 
 

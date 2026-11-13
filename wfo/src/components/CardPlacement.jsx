@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
-import { useQuery, gql, useMutation } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client/react";
 import CardPlacementFilter from "./CardPlacementFilter";
 import CardPlacementList from "./CardPlacementList";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
@@ -75,6 +76,7 @@ function CardPlacement(props) {
 
     // we track the status, genus and species of the name because if they
     // are changed elsewhere in the ui we need to reload
+
     const [status, setStatus] = useState();
     const [genus, setGenus] = useState();
     const [species, setSpecies] = useState();

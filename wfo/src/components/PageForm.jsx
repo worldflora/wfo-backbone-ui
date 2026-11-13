@@ -54,7 +54,7 @@ function PageForm(props) {
                         addButtonText="Add Reference"
                         toolTip="Resources relating to the nomenclatural status of this name."
                     >
-                        A reference supporting the nomenclature of this name
+                        A nomenclature reference for this name.
                     </CardReferences>
                     <CardUnplacedNames wfo={props.wfo} />
                     <CardPreviousPlacements wfo={props.wfo} />
@@ -64,12 +64,12 @@ function PageForm(props) {
                         headerColour='warning'
                         headerTextColour='black'
                         headerText="Other Treatments"
-                        modalHeader="Treatments"
+                        modalHeader="Treatment"
                         preferredKind={'literature'}
                         addButtonText="Add Treatment"
                         toolTip="Other taxonomic works that include this name."
                     >
-                        Treatments
+                        Another taxonomic treatment of this name - not a preferred source.
                     </CardReferences>
                     <CardNameComment wfo={props.wfo} />
                     <CardNameIpni wfo={props.wfo} />
@@ -90,7 +90,7 @@ function PageForm(props) {
                         addButtonText="Add Source"
                         toolTip="Resources on which the current taxonomic placement is based."
                     >
-                        References about taxonomic sources..
+                        A preferred taxonomic source for this name.
                     </CardReferences>
                     <CardTaxonStatus wfo={props.wfo} />
                     <CardNameTypeRelationships wfo={props.wfo} />

@@ -3,10 +3,13 @@ import Form from "react-bootstrap/Form";
 import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/Badge";
+import OverlayTrigger from "react-bootstrap/OverlayTrigger";
+import Tooltip from "react-bootstrap/Tooltip";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import ListGroup from "react-bootstrap/ListGroup";
-import { useLazyQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client/react";
 import ListGroupItem from "react-bootstrap/esm/ListGroupItem";
 
 /*
@@ -20,16 +23,20 @@ const FULL_SYNONYMY_QUERY = gql`
         getNameForWfoId(id: $wfo){
             id,
             wfo,
+            fullNameString,
+            status,
             basionym{
                 id,
                 wfo,
                 fullNameString,
+                status,
                 taxonPlacement{
                     id,
                     acceptedName{
                         id,
                         wfo,
-                        fullNameString
+                        fullNameString,
+                        status
                     }
                 }
             },
@@ -37,16 +44,19 @@ const FULL_SYNONYMY_QUERY = gql`
                 id,
                 wfo,
                 fullNameString,
+                status,
                 basionym{
                     id,
                     wfo,
                     fullNameString,
+                    status,
                     taxonPlacement{
                         id,
                         acceptedName{
                             id,
                             wfo,
-                            fullNameString
+                            fullNameString,
+                            status
                         }
                     }
                 }
@@ -56,30 +66,34 @@ const FULL_SYNONYMY_QUERY = gql`
                         id,
                         wfo,
                         fullNameString
+                        status,
                     }
                 }
             },
-            fullNameString,
             taxonPlacement{
                 id,
                 acceptedName{
                     id,
-                    fullNameString
+                    fullNameString,
+                    status
                 },
                 synonyms{
                     id,
                     wfo,
                     fullNameString,
+                    status,
                     basionym{
                         id,
                         wfo,
                         fullNameString,
+                        status,
                         taxonPlacement{
                             id,
                             acceptedName{
                                 id,
                                 wfo,
-                                fullNameString
+                                fullNameString,
+                                status
                             }
                         }
                     },
@@ -87,16 +101,19 @@ const FULL_SYNONYMY_QUERY = gql`
                         id,
                         wfo,
                         fullNameString,
+                        status,
                         basionym{
                             id,
                             wfo,
                             fullNameString,
+                            status,
                             taxonPlacement{
                                 id,
                                 acceptedName{
                                     id,
                                     wfo,
                                     fullNameString
+                                    status,
                                 }
                             }
                         }
@@ -105,7 +122,8 @@ const FULL_SYNONYMY_QUERY = gql`
                             acceptedName{
                                 id,
                                 wfo,
-                                fullNameString
+                                fullNameString,
+                                status
                             }
                         }
                     },
@@ -114,7 +132,8 @@ const FULL_SYNONYMY_QUERY = gql`
                         acceptedName{
                             id,
                             wfo,
-                            fullNameString
+                            fullNameString,
+                            status
                         }
                     }
                 }
@@ -126,7 +145,7 @@ const FULL_SYNONYMY_QUERY = gql`
 function CardSynonymsFullModal(props) {
 
     const [modalShow, setModalShow] = React.useState(false);
-    const [loadSynonyms, {data}] = useLazyQuery(FULL_SYNONYMY_QUERY, {variables: { wfo: props.name.wfo }});
+    const [loadSynonyms, {data}] = useLazyQuery(FULL_SYNONYMY_QUERY);
 
     function hide() {
         setModalShow(false);
@@ -134,7 +153,7 @@ function CardSynonymsFullModal(props) {
 
     function show() {
         setModalShow(true);
-        loadSynonyms();
+        loadSynonyms({variables: { wfo: props.name.wfo }});
     }
 
     // get the pretty name
@@ -247,13 +266,43 @@ function CardSynonymsFullModal(props) {
         if(message) message = <><span style={{paddingLeft: "0.5em", color: "red"}}>⚠️&nbsp;{message}</span></>;
 
         const link = "#" + name.wfo;
+        let color = 'black';
+
+        switch (name.status) {
+            
+            case 'valid':
+            case 'conserved':
+            case 'sanctioned':
+                color = 'green';
+                break;
+
+            case 'illegitimate':
+            case 'later homonym':
+            case 'superfluous':
+                color = 'brown';
+                break;
+
+            
+            case 'invalid':            
+            case 'deprecated':
+            case 'orthovar':
+            case 'rejected':
+            case 'isonym':
+                color = 'red';
+                break;
+
+            case 'unknown':
+                color = 'black';
+                break;
+        }
+
         synonymList.push(<ListGroupItem
                 action
                 key={name.id}
                 onClick={(e) => { e.preventDefault(); window.location.hash = name.wfo; }}
                 style={{paddingLeft: paddingLeft}}>
                     {symbol}&nbsp;<span style={{fontWeight: fontWeight}} dangerouslySetInnerHTML={{ __html: name.fullNameString }} />
-                    &nbsp;<span style={{fontSize: "80%"}}>[{name.wfo}]</span>
+                    &nbsp;<span style={{fontSize: "80%"}}>[<span style={{color: color, fontWeight: "bold"}}>{name.status}</span>: {name.wfo}]</span>
                     {message}
                 </ListGroupItem>)
 
@@ -271,6 +320,7 @@ function CardSynonymsFullModal(props) {
                 const c = new Object();
                 c.id = name.id;
                 c.fullNameString = name.fullNameString;
+                c.status = name.status;
                 c.wfo = name.wfo;
                 c.taxonPlacement = name.taxonPlacement;
                 map.get(name.basionym.id).combinations.set(c.id, c);
@@ -281,6 +331,7 @@ function CardSynonymsFullModal(props) {
                 const b = new Object();
                 b.id = name.basionym.id;
                 b.fullNameString = name.basionym.fullNameString;
+                b.status = name.basionym.status;
                 b.wfo = name.basionym.wfo;
                 b.taxonPlacement = name.basionym.taxonPlacement;
                 b.combinations = new Map();
@@ -289,6 +340,7 @@ function CardSynonymsFullModal(props) {
                 const c = new Object();
                 c.id = name.id;
                 c.fullNameString = name.fullNameString;
+                c.status = name.status;
                 c.wfo = name.wfo;
                 c.taxonPlacement = name.taxonPlacement;
                 b.combinations.set(c.id, c);
@@ -305,6 +357,7 @@ function CardSynonymsFullModal(props) {
                 const b = new Object();
                 b.id = name.id;
                 b.fullNameString = name.fullNameString;
+                b.status = name.status;
                 b.wfo = name.wfo;
                 b.taxonPlacement = name.taxonPlacement;
                 b.combinations = new Map();
@@ -317,7 +370,18 @@ function CardSynonymsFullModal(props) {
 
     return (
         <>
-            <span style={{fontSize: "80%", verticalAlign: "super", cursor: "pointer"}} >{' '}<Badge pill bg="success" onClick={(show)} >Full</Badge></span>
+            <OverlayTrigger
+                key="synonyms-full-text-overlay"
+                placement="top"
+                overlay={
+                    <Tooltip id={`synonyms-full-text-overlay-text`}>
+                        Click to show details homotypic/heterotypic synonymy.
+                    </Tooltip>
+                }
+            >
+                <span style={{fontSize: "80%", verticalAlign: "super", cursor: "pointer"}} >{' '}<Badge pill bg="success" onClick={(show)} >Full</Badge></span>
+            </OverlayTrigger>
+            
             <Modal
                 show={modalShow}
                 onHide={hide}

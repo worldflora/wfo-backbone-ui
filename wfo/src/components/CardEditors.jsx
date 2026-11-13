@@ -4,16 +4,24 @@ import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
 import ListGroup from "react-bootstrap/ListGroup";
 import Badge from "react-bootstrap/Badge";
-import { useQuery, useMutation, useLazyQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useMutation, useLazyQuery, useQuery } from "@apollo/client/react";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
+import CardEditorsAllCuratorsModal from "./CardEditorsAllCuratorsModal";
 
 const EDITORS_QUERY = gql`
    query getEditors($wfo: String!){
         getNameForWfoId(id: $wfo){
             id,
+            wfo,
             canEdit,
             isCurator,
+            fullNameString,
+            rank{
+                id,
+                name
+            },
             editors{
                 id,
                 name,
@@ -240,6 +248,7 @@ function CardEditors(props) {
                 >    
                 <span>Editors</span>
                 </OverlayTrigger>
+                <CardEditorsAllCuratorsModal name={name} />
             </Card.Header>
             <ListGroup variant="flush" style={{ maxHeight: "50em", overflow: "auto", marginBottom: 'none' }} >
                 {editorList}

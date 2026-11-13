@@ -5,7 +5,8 @@ import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 import CardTaxonStatusHybrid from "./CardTaxonStatusHybrid";
 import CardTaxonStatusFossil from "./CardTaxonStatusFossil";
-import { useQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 
 const STATUS_QUERY = gql`
    query getStatus($wfo: String!){
@@ -13,6 +14,7 @@ const STATUS_QUERY = gql`
             id,
             canEdit,
             taxonPlacement{
+                id
                 acceptedName{
                     id
                 }

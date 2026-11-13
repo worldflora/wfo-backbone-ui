@@ -3,7 +3,8 @@ import Form from "react-bootstrap/Form";
 import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
 import ListGroup from "react-bootstrap/ListGroup";
-import { useLazyQuery, gql, useMutation } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useMutation, useLazyQuery } from "@apollo/client/react";
 import Spinner from "react-bootstrap/Spinner";
 import Col from "react-bootstrap/Col";
 import Row from "react-bootstrap/Row";
@@ -53,9 +54,7 @@ function CardNameAuthorsModal(props) {
 
     const [modalShow, setModalShow] = React.useState(false);
 
-    const [getData, { data, loading }] = useLazyQuery(AUTHORS_VALIDATE_QUERY, {
-        variables: { authorsString: props.authorsString, wfo: props.wfo }
-    });
+    const [getData, { data, loading }] = useLazyQuery(AUTHORS_VALIDATE_QUERY, {});
 
     const [addAuthorRef] = useMutation(ADD_AUTHOR_REF, {
         refetchQueries: ['getNameForWfoId', 'getAuthorValidation']
@@ -66,7 +65,7 @@ function CardNameAuthorsModal(props) {
     }
 
     function show() {
-        getData();
+        getData( {variables: { authorsString: props.authorsString, wfo: props.wfo }});
         setModalShow(true);
     }
 

@@ -4,7 +4,8 @@ import ListGroup from "react-bootstrap/ListGroup";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import Spinner from "react-bootstrap/Spinner";
-import { useLazyQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client/react";
 
 const DOWNLOADS_QUERY = gql`
    query getDownloads($directoryName: String!, $fileEnding: String!){
@@ -25,19 +26,13 @@ function CardDownloads(props) {
 
     const [listHidden, setListHidden] = useState(false);
 
-    const [getDownloads, { data, loading }] = useLazyQuery(DOWNLOADS_QUERY, {
-        variables: {
-            'directoryName': props.directoryName,
-            'fileEnding': props.fileEnding
-        },
-        onCompleted() {
-            setListHidden(false);
-        }
-    });
-
+    const [getDownloads, { data, loading }] = useLazyQuery(DOWNLOADS_QUERY);
 
     let fileList = <Form.Group controlId="show-button" style={{ textAlign: "left", marginTop: "1em" }}>
-        <Button variant="outline-secondary" onClick={e => { getDownloads(); setListHidden(false) }}>Show Files</Button>
+        <Button variant="outline-secondary" onClick={e => { getDownloads({variables: {
+            'directoryName': props.directoryName,
+            'fileEnding': props.fileEnding
+        }}); setListHidden(false) }}>Show Files</Button>
     </Form.Group>
 
     if (loading) {

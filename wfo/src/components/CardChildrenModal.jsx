@@ -7,7 +7,9 @@ import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 import ListGroup from "react-bootstrap/ListGroup";
 import InputGroup from "react-bootstrap/InputGroup";
-import { useLazyQuery, gql, useMutation } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useMutation, useLazyQuery } from "@apollo/client/react";
+
 
 /*
     Renders a badge that can be clicked on to move 
@@ -70,9 +72,7 @@ function CardChildrenModal(props) {
     const [excludedChildren, setExcludedChildren] = React.useState([]);
     const [errorMessage, setErrorMessage] = React.useState(null);
 
-    const [getPotentialParentData, {loading, error, data, refetch }] = useLazyQuery(GET_CHILD_MOVER_QUERY, {
-        variables: { wfo: props.name.wfo, filter: '' }
-    });
+    const [getPotentialParentData, {loading, error, data, refetch }] = useLazyQuery(GET_CHILD_MOVER_QUERY);
 
     const [moveChildren] = useMutation(MOVE_CHILDREN_MUTATION, {
         refetchQueries: [

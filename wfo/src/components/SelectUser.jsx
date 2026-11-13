@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
-import { useQuery, gql } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
+import { gql } from "@apollo/client";
 import Form from "react-bootstrap/Form";
 
 const SELECT_USER_QUERY = gql`

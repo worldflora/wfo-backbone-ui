@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import Form from "react-bootstrap/Form";
-import { useMutation, useQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client/react";
+
 
 const HYBRID_QUERY = gql`
    query getHybridStatus($wfo: String!){

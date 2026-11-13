@@ -5,7 +5,8 @@ import FloatingLabel from "react-bootstrap/FloatingLabel";
 import Button from "react-bootstrap/Button";
 import Spinner from "react-bootstrap/Spinner";
 import AlertUpdate from "./AlertUpdate";
-import { useMutation, useQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client/react";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 
@@ -135,7 +136,7 @@ function CardNameParts(props) {
 
         let newName = originalValue;
 
-        console.log(forRank);
+       // console.log(forRank);
 
         // we only deal with single words which may (in extremis have hyphens)
         newName = newName.replace(/[^A-Za-z-]/g, '');

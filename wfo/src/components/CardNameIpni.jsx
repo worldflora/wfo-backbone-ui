@@ -3,7 +3,8 @@ import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
-import { useQuery, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 import Badge from "react-bootstrap/Badge";
@@ -92,7 +93,6 @@ Many thanks,
     }
 
     return (
-        <Form>
             <Card bg="secondary" text="white" style={{ marginBottom: "1em" }}>
                 <Card.Header>
                     <OverlayTrigger
@@ -121,8 +121,10 @@ Many thanks,
                         so that nobody else contacts them on the same issue. 
                     </Card.Text>
                    
-                        <Card.Text>
-                            IPNI differences:
+                    <Card.Text>
+                        IPNI differences:
+                    </Card.Text>
+
                     <ul>
                             {name.ipniDifferences.nameString ? <li><strong>Main Name: </strong>{name.ipniDifferences.nameString}</li> : null }
                             {name.ipniDifferences.genusString ? <li><strong>Genus Part: </strong>{name.ipniDifferences.genusString}</li> : null}
@@ -130,7 +132,7 @@ Many thanks,
                             {name.ipniDifferences.authorsString ? <li><strong>Author String: </strong>{name.ipniDifferences.authorsString}</li> : null}
                             {name.ipniDifferences.citationMicro ? <li><strong>Publication: </strong>{name.ipniDifferences.citationMicro}</li> : null}
                     </ul>
-                        </Card.Text>  
+     
     
                    <Form onSubmit={handleSubmit}>
                         <Form.Group as={Row} controlId="authorsValidate">
@@ -140,11 +142,8 @@ Many thanks,
                             </Col>
                         </Form.Group>
                     </Form>
-
-                    
                 </Card.Body>
             </Card>
-        </Form>
 
     );
 

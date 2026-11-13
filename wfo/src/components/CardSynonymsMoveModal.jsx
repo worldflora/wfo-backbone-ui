@@ -4,7 +4,10 @@ import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/Badge";
 import ListGroup from "react-bootstrap/ListGroup";
-import { useQuery, gql, useMutation } from "@apollo/client";
+import OverlayTrigger from "react-bootstrap/OverlayTrigger";
+import Tooltip from "react-bootstrap/Tooltip";
+import { gql } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client/react";
 
 /*
     renders a badge that can be clicked on to move
@@ -60,8 +63,9 @@ function CardSynonymsMoveModal(props) {
     const [selectedTaxon, setSelectedTaxon] = React.useState(null);
     const [errorMessage, setErrorMessage] = React.useState(null);
 
+    // this should be lazy loading
     const {data, refetch } = useQuery(ACCEPTED_NAMES_QUERY, {
-        variables: { wfo: props.name.wfo, filter: '' }
+        variables: { wfo: props.name ? props.name.wfo : null, filter: '' }
     });
 
     const [moveSynonyms] = useMutation(MOVE_SYNS_MUTATION, {
@@ -223,7 +227,7 @@ function CardSynonymsMoveModal(props) {
     if(!props.synonyms) return null;
 
     // get the pretty name
-    let displayName = <span dangerouslySetInnerHTML={{ __html: props.name.fullNameString }} />
+    let displayName = <span dangerouslySetInnerHTML={{ __html: props.name ? props.name.fullNameString : '' }} />
 
     // set up a counter badge
     const badgeStyle = {
@@ -232,15 +236,25 @@ function CardSynonymsMoveModal(props) {
     };
 
     let badge = <span style={badgeStyle} >{' '}<Badge pill bg="secondary">{props.synonyms.length.toLocaleString()}</Badge></span>;
-    if (props.name.taxonPlacement && props.name.taxonPlacement.canEdit) {
+    if (props.name && props.name.taxonPlacement && props.name.taxonPlacement.canEdit) {
         badgeStyle.cursor = "pointer";
         badge = <span style={badgeStyle} >{' '}<Badge pill bg="primary" onClick={(show)}>{props.synonyms.length.toLocaleString()}</Badge></span>;
     }
 
-
     return (
         <>
-            {badge}
+            <OverlayTrigger
+                key="synonyms-move-text-overlay"
+                placement="top"
+                overlay={
+                    <Tooltip id={`synonyms-move-text-overlay-text`}>
+                        Click to bulk move synonyms.
+                    </Tooltip>
+                }
+            >
+                {badge}
+            </OverlayTrigger>
+            
             <Modal
                 show={modalShow}
                 onHide={hide}

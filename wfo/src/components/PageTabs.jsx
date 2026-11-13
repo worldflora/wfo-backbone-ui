@@ -13,8 +13,8 @@ import PageUsers from "./PageUsers";
 import CardDownloads from "./CardDownloads";
 import CardSystemMessage from "./CardSystemMessage";
 import LoginLogout from "./LoginLogout";
-import { gql, useQuery } from "@apollo/client";
-
+import { useQuery } from "@apollo/client/react";
+import { gql } from "@apollo/client";
 
 // used in the search a-z and matching pages
 const nameFieldsFragment = gql`

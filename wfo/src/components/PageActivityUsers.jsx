@@ -9,10 +9,8 @@ import Card from "react-bootstrap/Card";
 import Badge from "react-bootstrap/Badge";
 import LinkOrcid from "./LinkOrcid";
 
-import {
-    useLazyQuery,
-    gql
-} from "@apollo/client";
+import {gql} from "@apollo/client";
+import { useLazyQuery } from "@apollo/client/react";
 
 function PageActivityUsers(props) {
 
@@ -97,7 +95,7 @@ function PageActivityUsers(props) {
     }
 
     function handleShowChanged(user) {
-        console.log(user);
+       // console.log(user);
         props.setChosenTab('name_activity');
         props.setDisplayedUserId(user.id);
     }
@@ -125,7 +123,8 @@ function PageActivityUsers(props) {
                     <option value="7">7 days</option>
                     <option value="30">30 days</option>
                     <option value="60">60 days</option>
-                    <option value="365">365 days</option>
+                    <option value="183">6 months</option>
+                    <option value="365">1 Year</option>
                 </Form.Select>
             </div>
 
