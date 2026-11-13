@@ -6,7 +6,7 @@ import CardSearchResults from "./CardSearchResults";
 import SelectUser from "./SelectUser";
 
 import {gql} from "@apollo/client";
-import { useLazyQuery } from "@apollo/client/react";
+import { useQuery } from "@apollo/client/react";
 
 
 function PageActivityNames(props) {
@@ -26,7 +26,12 @@ function PageActivityNames(props) {
     }
     `;
 
-    const [getData, { loading, error, data }] = useLazyQuery(NAME_ACTIVITY);
+    const { loading, error, data } = useQuery(NAME_ACTIVITY,
+        {
+            skip: !visible,
+            variables: { limit, offset, userId: props.userId }
+        }
+    );
 
     if (props.visible) {
         //console.log(currentUserId);
@@ -35,7 +40,6 @@ function PageActivityNames(props) {
             setVisible(true);
             setCurrentUserId(props.userId);
             setCurrentOffset(offset);
-            getData({ variables: { limit, offset, userId: props.userId } })
         }
     } else {
         if (visible) setVisible(false);

@@ -10,7 +10,7 @@ import Badge from "react-bootstrap/Badge";
 import LinkOrcid from "./LinkOrcid";
 
 import {gql} from "@apollo/client";
-import { useLazyQuery } from "@apollo/client/react";
+import { useQuery } from "@apollo/client/react";
 
 function PageActivityUsers(props) {
 
@@ -33,14 +33,19 @@ function PageActivityUsers(props) {
     }
     `;
 
-    const [getData, { loading, error, data }] = useLazyQuery(USER_ACTIVITY);
+    const {data, loading} = useQuery(USER_ACTIVITY,  {
+        skip: !visible,
+        variables: {
+            limit, offset, days
+        }
+    });
 
     if (props.visible) {
         if (!visible || currentOffset != offset || currentDays != days) {
             setVisible(true);
             setCurrentOffset(offset);
             setCurrentDays(days);
-            getData({ variables: { limit, offset, days } });
+           // getData({ variables: { limit, offset, days } });
         }
     } else {
         if (visible) setVisible(false);
@@ -55,6 +60,7 @@ function PageActivityUsers(props) {
 
     let nextButton = <Button variant="light" disabled={true} >Next Page &gt;</Button>
     if (data && data.getMostActiveUsers.length >= limit) {
+     
         let newOffset = offset + data.getMostActiveUsers.length;
         nextButton = <Button variant="light" disabled={false} onClick={e => setOffset(newOffset)} > Next Page  &gt;</Button>
     }
