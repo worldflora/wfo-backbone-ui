@@ -270,7 +270,7 @@ function CardSynonymsMoveModal(props) {
                     </Modal.Header>
                     <Modal.Body>
                         <p>
-                            This will affect all {props.synonyms.length.toLocaleString()} synonyms of {displayName} <strong>This acton cannot be undone.</strong></p>
+                            This will affect all {props.synonyms.length.toLocaleString()} synonyms of {displayName} <strong>This action cannot be undone.</strong></p>
                         <Form.Group controlId="actionSelect" style={{ marginTop: "1em" }}>
                             <Form.Select name="actionSelect" value={actionType} disabled={false} onChange={handleSelectedActionChange} >
                                 <option value="none">-- Select action --</option>
